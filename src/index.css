@@ -26,6 +26,20 @@
     color: #ffffff;
     font-family: var(--font-sans);
   }
+
+  #root {
+    position: relative;
+    min-height: 100dvh;
+    background-color: transparent;
+  }
+
+  #root:not(:empty):not(:has(> .login-screen)) {
+    background-color: #000;
+  }
+
+  body:has(#root > :not(.login-screen)):not(:has(.login-screen)) #login-background {
+    display: none;
+  }
 }
 
 .font-editorial {

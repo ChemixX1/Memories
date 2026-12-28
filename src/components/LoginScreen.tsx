@@ -32,14 +32,7 @@ export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
   };
 
   return (
-    <div className="font-montserrat relative flex min-h-dvh w-full flex-col items-stretch justify-end overflow-hidden bg-black tracking-normal md:flex-row">
-      <picture>
-        <source media="(max-width: 767px)" sizes="max(100vw, 75vh)" srcSet="/portada/mobile-640.webp 640w, /portada/mobile.webp 960w" />
-        <img src="/portada/fondo.webp" alt="" fetchPriority="high" decoding="async"
-          srcSet="/portada/fondo-1152.webp 1152w, /portada/fondo.webp 1536w" sizes="max(100vw, 150vh)"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[center_28%] md:object-center" />
-      </picture>
-
+    <div className="login-screen font-montserrat relative flex min-h-dvh w-full flex-col items-stretch justify-end overflow-hidden tracking-normal md:flex-row">
       {/* Very subtle edge vignette only so people in the center remain vivid */}
       <div
         aria-hidden="true"
@@ -49,7 +42,7 @@ export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
       <div className="relative z-10 mt-auto flex w-full flex-col md:contents">
       <div className="pointer-events-none flex translate-x-2 justify-center px-4 pb-3 md:absolute md:inset-x-0 md:right-[428px] md:bottom-[13%] md:z-[6] md:translate-x-8 md:pb-0 md:pl-[11%]">
         <p className="login-love-name text-center text-[40px] leading-none sm:text-[46px] md:text-[58px]">
-          Juntos siempre
+          {import.meta.env.VITE_LOGIN_CAPTION}
         </p>
       </div>
 

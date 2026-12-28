@@ -113,3 +113,27 @@ test('Las etiquetas actualizan Inicio y se exige el PIN al subir desde Inicio',a
   await upload.getByText('Guardar recuerdo').click()
   await expect(page.getByLabel('Álbum de Prohibidos').locator('article').first()).toHaveAttribute('aria-label','Privado')
 })
+
+for (const [width, height, dpr, name] of [
+  [390, 844, 1, 'mobile-640'],
+  [390, 844, 3, 'mobile'],
+  [1024, 720, 1, 'fondo-1152'],
+  [1440, 960, 2, 'fondo']
+]) {
+  test('Portada sin JavaScript, una descarga de ' + name, async ({browser}) => {
+    const page = await browser.newPage({viewport:{width, height}, deviceScaleFactor:dpr, javaScriptEnabled:false})
+    const covers = []
+    page.on('request', req => {
+      if (req.resourceType() === 'image') covers.push(new URL(req.url()).pathname)
+    })
+    await page.route('https://**', route => route.abort())
+    await page.goto('http://127.0.0.1:4783/')
+    const bg = page.locator('#login-background img')
+    await expect(bg).toBeVisible()
+    expect(await bg.evaluate(img => img.complete && img.naturalWidth > 0)).toBe(true)
+    expect(covers).toHaveLength(1)
+    expect(covers[0].replace(/^.*\//,'').replace(/-[A-Za-z0-9_-]{8}\.webp$/, '.webp')).toBe(name+'.webp')
+    expect(await bg.boundingBox()).toMatchObject({width, height})
+    await page.close()
+  })
+}

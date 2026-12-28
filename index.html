@@ -13,7 +13,15 @@
       rel="preload" id="album-fonts" as="style"
     />
   </head>
-  <body class="bg-black text-white antialiased selection:bg-white/25 selection:text-white">
+  <body class="relative bg-black text-white antialiased selection:bg-white/25 selection:text-white">
+    <!-- Native picture selection starts the login background before React loads. -->
+    <picture id="login-background" aria-hidden="true">
+      <source media="(max-width: 767px)" sizes="max(100vw, 75vh)"
+        srcset="/portada/mobile-640.webp 640w, /portada/mobile.webp 960w" />
+      <img src="/portada/fondo.webp" alt="" fetchpriority="high" loading="eager" decoding="async"
+        srcset="/portada/fondo-1152.webp 1152w, /portada/fondo.webp 1536w" sizes="max(100vw, 150vh)"
+        class="pointer-events-none absolute inset-0 h-full w-full object-cover object-[center_28%] md:object-center" />
+    </picture>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

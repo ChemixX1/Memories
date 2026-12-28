@@ -28,11 +28,24 @@ export function coverAssets() {
   return {
     name: 'public-login-images',
     apply: 'build',
-    async generateBundle() {
+    enforce: 'post',
+    async generateBundle(_options, bundle) {
+      const page = bundle['index.html']
+      if (!page || page.type !== 'asset') throw new Error('Falta la página de acceso')
       await Promise.all(Object.entries(covers).map(async ([name, width]) => {
         const bytes = await original(name)
         if (!bytes) return
-        const emit = (file, source) => this.emitFile({type:'asset', fileName:'portada/' + file + '.webp', source})
+        const emit = (file, source) => {
+          if (name === 'logo') {
+            this.emitFile({type:'asset', fileName:'portada/logo.webp', source})
+            return
+          }
+          // Use the same content-addressed URL in preload and picture so a
+          // new deploy cannot serve a stale background or download it twice.
+          const ref = this.emitFile({type:'asset', name:file + '.webp', source})
+          const path = '/' + this.getFileName(ref)
+          page.source = String(page.source).replaceAll('/portada/' + file + '.webp', path)
+        }
         emit(name, bytes)
         if (width) {
           const smaller = await sharp(bytes).resize({width, withoutEnlargement:true})
