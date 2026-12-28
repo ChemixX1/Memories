@@ -93,6 +93,8 @@ export function route(handler) {
     res.setHeader('X-Content-Type-Options','nosniff')
     try { await handler(req,res) }
     catch(error) {
+      // Scrolling or navigating away can cancel a thumbnail or video range.
+      if (req.aborted || res.destroyed) return
       if (res.headersSent) {res.destroy(); return}
       if (!(error instanceof HttpError)) console.error('Album request failed',error.name)
       json(res,{ok:false},error instanceof HttpError ? error.status : 503)

@@ -22,7 +22,7 @@ export default route(async (req,res)=>{
     await closeSession(req,res)
     return json(res,{ok:true})
   }
-  if(action==='list') requireValue(categories.includes(category))
+  if(action==='list') requireValue(category==='Inicio' || categories.includes(category))
   const user = await session(req,action==='list' && category==='Prohibidos')
   if (action==='unlock' || action==='lock') {
     let until=null
@@ -36,8 +36,10 @@ export default route(async (req,res)=>{
     return json(res,{until})
   }
   requireValue(action==='list')
+  // Inicio consulta únicamente la tabla normal, nunca la colección protegida.
+  const query = db().from(tableFor(category)).select('id,asset,category,kind,width,height,title,subtitle,note,tag,captured,mat')
+  if (category !== 'Inicio') query.eq('category',category)
   await limit('list:'+user.id,120,60)
-  const rows = await checked(db().from(tableFor(category)).select('id,asset,kind,width,height,title,subtitle,note,tag,captured,mat')
-    .eq('category',category).order('created_at',{ascending:false}).limit(1000))
+  const rows = await checked(query.order('created_at',{ascending:false}).limit(1000))
   json(res,{rows,expires:user.expires,unlocked:user.unlocked})
 })

@@ -1,5 +1,7 @@
 export type PhotoCategory = 'Aventuras' | 'Momentos Graciosos' | 'Amorcitos' | 'Prohibidos';
 
+export type AlbumSection = 'Inicio' | PhotoCategory;
+
 export type FrameStyleMode = 'blanco' | 'instantanea' | 'galeria';
 
 export type MatDisposition = 'polaroid' | 'classic' | 'editorial' | 'panoramic';
@@ -115,7 +117,7 @@ export function isHorizonTogetherPhoto(item: Pick<CollagePhotoItem, 'title' | 's
   return title.includes('horizonte juntos') || item.subtitle === 'No importa el lugar cuando la compañía eres tú';
 }
 
-export const NAV_CATEGORIES: {
+export const TAGS: {
   id: PhotoCategory;
   label: string;
   emoji?: string;
@@ -125,4 +127,9 @@ export const NAV_CATEGORIES: {
   { id: 'Momentos Graciosos', label: 'Momentos Graciosos', emoji: '😂' },
   { id: 'Amorcitos', label: 'Amorcitos', emoji: '💕' },
   { id: 'Prohibidos', label: 'Prohibidos', isProhibidos: true }
+];
+
+export const NAV_CATEGORIES: Array<Omit<typeof TAGS[number], 'id'> & { id: AlbumSection }> = [
+  { id: 'Inicio', label: 'Inicio', emoji: '♡' },
+  ...TAGS
 ];

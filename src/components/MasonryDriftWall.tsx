@@ -7,7 +7,8 @@ import {
   useState,
   type CSSProperties
 } from 'react';
-import { Maximize2, Play } from 'lucide-react';
+import { MediaPreview } from './MediaPreview';
+import { Maximize2 } from 'lucide-react';
 import type { CollagePhotoItem, FrameStyleMode, MatDisposition } from '../data/photos';
 
 export interface MasonryDriftWallProps {
@@ -80,7 +81,7 @@ export default function MasonryDriftWall({
   const lastClientPosRef = useRef<{ x: number; y: number } | null>(null);
   const lastHitCheckRef = useRef(0);
   const lastTsRef = useRef<number | null>(null);
-  const visibleRef = useRef(true);
+  const [visible, setVisible] = useState(false);
 
   const [viewport, setViewport] = useState({ width: 1440, height: 820 });
 
@@ -99,7 +100,7 @@ export default function MasonryDriftWall({
     ro.observe(el);
     const io = new IntersectionObserver(
       entries => {
-        visibleRef.current = entries.some(entry => entry.isIntersecting);
+        setVisible(entries.some(entry => entry.isIntersecting));
       },
       { threshold: 0.08 }
     );
@@ -203,7 +204,7 @@ export default function MasonryDriftWall({
 
     return buckets.map((cards, c) => {
       const copyHeight = Math.max(260, cards.reduce((sum, card) => sum + card.slotHeight, 0));
-      const copies = Math.max(3, Math.ceil((planeHeight + copyHeight) / copyHeight) + 1);
+      const copies = Math.ceil(planeHeight / copyHeight) + 1;
       return {
         colWidth: colWidths[c],
         cards,
@@ -259,12 +260,8 @@ export default function MasonryDriftWall({
   }, [setActiveTile]);
 
   useEffect(() => {
+    if (!visible || isPaused) return;
     const animate = (ts: number) => {
-      if (!visibleRef.current) {
-        lastTsRef.current = ts;
-        rafRef.current = requestAnimationFrame(animate);
-        return;
-      }
 
       if (lastTsRef.current === null) lastTsRef.current = ts;
       const dt = Math.min(0.05, Math.max(0, (ts - lastTsRef.current) / 1000));
@@ -287,13 +284,7 @@ export default function MasonryDriftWall({
         const col = columnsLayout[c];
         if (!col) continue;
 
-        let speedMultiplier = 1;
-        if (isPaused) {
-          speedMultiplier = 0;
-        } else if (hoveredColRef.current === c) {
-          speedMultiplier = 0.42;
-        }
-
+        const speedMultiplier = hoveredColRef.current === c ? 0.42 : 1;
         const targetVel = speed * col.speedFactor * speedMultiplier;
         const ease = 1 - Math.exp(-dt / (speedMultiplier < 1 ? 0.16 : 0.28));
         const currentVel = velocitiesRef.current[c] ?? targetVel;
@@ -319,7 +310,7 @@ export default function MasonryDriftWall({
       rafRef.current = null;
       lastTsRef.current = null;
     };
-  }, [columnsLayout, isPaused, speed, parallaxStrength, applyPlaneTransform, updateHoveredTileAtPoint]);
+  }, [columnsLayout, visible, isPaused, speed, parallaxStrength, applyPlaneTransform, updateHoveredTileAtPoint]);
 
   const handlePointerMove = useCallback((e: React.PointerEvent<HTMLDivElement>) => {
     const rect = containerRef.current?.getBoundingClientRect();
@@ -426,30 +417,7 @@ export default function MasonryDriftWall({
                               className="relative w-full overflow-hidden rounded-[2px] bg-zinc-900 ring-1 ring-black/12"
                               style={{ height: `${card.imageHeight}px` }}
                             >
-                              {card.photo.mediaType === 'video' ? (
-                                <>
-                                  <img
-                                    src={card.photo.img}
-                                    alt="Vídeo"
-                                    loading="lazy"
-                                    decoding="async"
-                                    draggable={false}
-                                    className="masonry-tile-media block h-full w-full object-cover"
-                                  />
-                                  <div className="pointer-events-none absolute top-2 left-2 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white">
-                                    <Play className="h-3 w-3 fill-white" />
-                                  </div>
-                                </>
-                              ) : (
-                                <img
-                                  src={card.photo.img}
-                                  alt={card.photo.title}
-                                  loading="lazy"
-                                  decoding="async"
-                                  draggable={false}
-                                  className="masonry-tile-media block h-full w-full object-cover"
-                                />
-                              )}
+                              <MediaPreview photo={card.photo} className="masonry-tile-media" />
 
                               <div className="masonry-tile-expand pointer-events-none absolute top-2 right-2 flex h-6 w-6 items-center justify-center rounded-full bg-black/70 text-white opacity-0">
                                 <Maximize2 className="h-3 w-3" />

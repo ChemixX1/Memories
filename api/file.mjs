@@ -21,8 +21,11 @@ export default route(async (req,res)=>{
     requireValue(/^bytes=\d{1,12}-\d{0,12}$/.test(req.headers.range),416)
     headers.Range=req.headers.range
   }
+  if (res.destroyed) return
+  const controller=new AbortController()
+  res.once('close',()=>{ if (!res.writableFinished) controller.abort() })
   const upstream=await fetch(process.env.SUPABASE_URL+'/storage/v1/object/authenticated/album-'+zone+'/'+name,
-    {headers,method:req.method,redirect:'error'})
+    {headers,method:req.method,redirect:'error',signal:controller.signal})
   requireValue(upstream.ok,upstream.status===416?416:404)
   if (zone==='portada') res.setHeader('Cache-Control','public, max-age=3600, s-maxage=86400')
   for(const k of ['content-length','content-range','accept-ranges']) {

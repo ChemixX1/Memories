@@ -98,6 +98,8 @@ export default function PhotoLightbox({
                 poster={photo.img}
                 controls
                 autoPlay
+                muted
+                loop
                 playsInline
                 className="max-h-[68vh] w-auto max-w-[82vw] object-contain"
               />

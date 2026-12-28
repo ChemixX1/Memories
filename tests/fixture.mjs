@@ -12,7 +12,7 @@ const identity={name:randomUUID(),word:randomUUID(),digits:String(Math.floor(Mat
 const access={login_hash:await verifier(keyOf(identity.name,identity.word)),pin_hash:await verifier(identity.digits)}
 const sessions=new Map(), counters=new Map(), objects=new Map()
 const rows=['Aventuras','Momentos Graciosos','Amorcitos','Prohibidos'].map((category,i)=>({
-  category,id:randomUUID(),asset:randomUUID(),kind:'photo',title:'Prueba '+i,note:'Texto '+i,mat:'classic',width:320,height:400
+  category,id:randomUUID(),asset:randomUUID(),kind:i===1 ? 'video':'photo',title:'Prueba '+i,note:'Texto '+i,mat:'classic',width:320,height:400
 }))
 const image=await sharp({create:{width:320,height:400,channels:3,background:'#456789'}}).webp().toBuffer()
 const storage = createServer(async(req,res)=>{
@@ -58,7 +58,8 @@ const storage = createServer(async(req,res)=>{
     case '/rest/v1/recuerdos':
     case '/rest/v1/prohibidos':
       if(req.method==='POST') {rows.unshift({id:randomUUID(),...data});return send({})}
-      return send(rows.filter(r=>r.category===eq('category')))
+      return send(rows.filter(r=> (r.category==='Prohibidos') === path.endsWith('/prohibidos')
+        && (!eq('category') || r.category===eq('category'))))
     default: return send({},404)
   }
 })

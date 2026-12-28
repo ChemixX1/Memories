@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { Eye, EyeOff, Lock, User } from 'lucide-react';
+import { CircleUserRound, Eye, EyeOff, KeyRound } from 'lucide-react';
 import { ApiError, request } from '../api';
 
 interface LoginScreenProps {
@@ -32,10 +32,11 @@ export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
   };
 
   return (
-    <div className="font-montserrat relative flex min-h-dvh w-full items-stretch justify-end overflow-hidden bg-black tracking-normal">
+    <div className="font-montserrat relative flex min-h-dvh w-full flex-col items-stretch justify-end overflow-hidden bg-black tracking-normal md:flex-row">
       <picture>
-        <source media="(max-width: 767px)" srcSet="/api/file?zone=portada&name=mobile.webp" />
-        <img src="/api/file?zone=portada&name=fondo.webp" alt=""
+        <source media="(max-width: 767px)" sizes="max(100vw, 75vh)" srcSet="/portada/mobile-640.webp 640w, /portada/mobile.webp 960w" />
+        <img src="/portada/fondo.webp" alt="" fetchPriority="high" decoding="async"
+          srcSet="/portada/fondo-1152.webp 1152w, /portada/fondo.webp 1536w" sizes="max(100vw, 150vh)"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover object-[center_28%] md:object-center" />
       </picture>
 
@@ -45,8 +46,9 @@ export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
         className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_center,rgba(0,0,0,0.05)_0%,rgba(0,0,0,0.38)_100%)]"
       />
 
-      <div className="pointer-events-none absolute inset-x-0 bottom-[7%] z-[6] flex justify-center px-4 md:right-[428px] md:bottom-[5.8%] md:pl-[7%]">
-        <p className="login-love-name text-center text-[30px] leading-none sm:text-[34px] md:text-[42px]">
+      <div className="relative z-10 mt-auto flex w-full flex-col md:contents">
+      <div className="pointer-events-none flex translate-x-2 justify-center px-4 pb-3 md:absolute md:inset-x-0 md:right-[428px] md:bottom-[13%] md:z-[6] md:translate-x-8 md:pb-0 md:pl-[11%]">
+        <p className="login-love-name text-center text-[40px] leading-none sm:text-[46px] md:text-[58px]">
           Juntos siempre
         </p>
       </div>
@@ -54,23 +56,22 @@ export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
       {/* Right login panel: wider, with a solid readable background */}
       <div
         key={shakeKey}
-        className={`font-montserrat relative z-10 flex w-[min(92vw,372px)] flex-col justify-center self-center bg-black/68 px-6 py-10 tracking-normal text-white shadow-[-28px_0_70px_rgba(0,0,0,0.55)] backdrop-blur-md max-md:mr-3 max-md:rounded-3xl sm:min-h-dvh sm:w-[400px] sm:self-stretch sm:rounded-none sm:px-8 sm:py-16 md:w-[428px] ${
+        className={`font-montserrat relative z-10 flex w-full flex-col justify-center bg-black/72 px-6 py-8 tracking-normal text-white shadow-[0_-18px_50px_rgba(0,0,0,0.45)] backdrop-blur-md max-md:rounded-t-3xl md:mt-0 md:min-h-dvh md:w-[428px] md:rounded-none md:px-8 md:py-16 md:shadow-[-28px_0_70px_rgba(0,0,0,0.55)] ${
           shakeKey > 0 && error ? 'animate-pin-shake' : 'animate-modal-dark'
         }`}
       >
         {/* Logo inside container */}
         <div className="relative mx-auto mb-5 flex flex-col items-center">
           <img
-            src="/api/file?zone=portada&name=logo.webp"
+            src="/portada/logo.webp" width={480} height={320} decoding="async"
             alt="Delia & Jose"
-            className="relative h-28 w-auto object-contain drop-shadow-[0_2px_14px_rgba(0,0,0,0.85)] sm:h-32"
+            className="relative h-40 w-auto object-contain drop-shadow-[0_2px_14px_rgba(0,0,0,0.85)] sm:h-44 md:h-48"
           />
         </div>
 
         {/* Welcome Text below logo — pure Montserrat, zero extra letter-spacing */}
         <p className="font-montserrat mx-auto mb-8 max-w-[340px] text-center text-xs leading-relaxed font-medium tracking-normal text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] sm:text-[13px]">
-          Este es nuestro espacio privado donde están todos nuestros recuerdos, inicia sesión con
-          tu usuario y contraseña.
+          Aquí viven nuestros recuerdos, cada momento que elegimos guardar juntos. Un pedacito de nosotros, para siempre.
         </p>
 
         {/* Form */}
@@ -82,8 +83,8 @@ export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
             >
               Usuario
             </label>
-            <div className="relative">
-              <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-white/85 drop-shadow" />
+            <div className="login-zoom relative">
+              <CircleUserRound className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-white/90" />
               <input
                 id="login-user"
                 type="text"
@@ -95,7 +96,7 @@ export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
                 }}
                 placeholder="Usuario"
                 required
-                className="font-montserrat w-full rounded-xl border border-white/25 bg-black/28 py-2.5 pr-4 pl-10 text-sm font-medium tracking-normal text-white placeholder-white/75 outline-none transition focus:border-white/70 focus:bg-black/42"
+                className="font-montserrat h-14 w-full rounded-2xl border-0 bg-black/34 py-4 pr-4 pl-12 text-sm font-medium tracking-normal text-white placeholder-white/75 outline-none"
               />
             </div>
           </div>
@@ -107,8 +108,8 @@ export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
             >
               Contraseña
             </label>
-            <div className="relative">
-              <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-white/85 drop-shadow" />
+            <div className="login-zoom relative">
+              <KeyRound className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-white/90" />
               <input
                 id="login-pass"
                 type={showPassword ? 'text' : 'password'}
@@ -120,13 +121,13 @@ export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
                 }}
                 placeholder="Contraseña"
                 required
-                className="font-montserrat w-full rounded-xl border border-white/25 bg-black/28 py-2.5 pr-11 pl-10 text-sm font-medium tracking-normal text-white placeholder-white/75 outline-none transition focus:border-white/70 focus:bg-black/42"
+                className="font-montserrat h-14 w-full rounded-2xl border-0 bg-black/34 py-4 pr-12 pl-12 text-sm font-medium tracking-normal text-white placeholder-white/75 outline-none"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(v => !v)}
                 aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
-                className="absolute top-1/2 right-2.5 flex h-8 w-8 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-white/85 transition hover:bg-black/30 hover:text-white"
+                className="absolute top-1/2 right-3 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-white/85 transition hover:bg-black/30 hover:text-white"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -144,11 +145,12 @@ export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
 
           <button
             type="submit" disabled={sending}
-            className="font-montserrat mt-3 flex w-full cursor-pointer items-center justify-center rounded-xl bg-white/92 py-3.5 text-sm font-bold tracking-normal text-black shadow-[0_8px_28px_rgba(0,0,0,0.45)] transition hover:bg-white active:scale-[0.99]"
+            className="login-zoom font-montserrat mt-3 flex h-14 w-full cursor-pointer items-center justify-center rounded-2xl bg-white py-4 text-sm font-bold tracking-normal text-black"
           >
             {sending ? 'Entrando…' : 'Iniciar Sesión'}
           </button>
         </form>
+      </div>
       </div>
     </div>
   );

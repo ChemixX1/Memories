@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
-import { Play } from 'lucide-react';
-import { isHorizonTogetherPhoto, type CollagePhotoItem, type PhotoCategory } from '../data/photos';
+import { MediaPreview } from './MediaPreview';
+import { isHorizonTogetherPhoto, type CollagePhotoItem, type AlbumSection } from '../data/photos';
 
 interface HeroCarouselProps {
   items: CollagePhotoItem[];
-  category: PhotoCategory;
+  category: AlbumSection;
   onSelectPhoto: (photo: CollagePhotoItem) => void;
 }
 
@@ -20,7 +20,7 @@ function getCircularOffset(index: number, activeIndex: number, total: number): n
 export default function HeroCarousel({ items, category, onSelectPhoto }: HeroCarouselProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [animTick, setAnimTick] = useState(0);
-  const [isMobile, setIsMobile] = useState(false);
+  const [isMobile, setIsMobile] = useState(() => window.innerWidth < 768);
   const dragStartXRef = useRef<number | null>(null);
   const didDragRef = useRef(false);
 
@@ -29,12 +29,9 @@ export default function HeroCarousel({ items, category, onSelectPhoto }: HeroCar
     if (!items.length) return [];
     const visible = items.filter(item => !isHorizonTogetherPhoto(item));
     const source = visible.length ? visible : items;
-    const videos = source.filter(item => item.mediaType === 'video');
-    const photos = source.filter(item => item.mediaType !== 'video');
-    const ordered = [...videos, ...photos];
-    const subset = ordered.slice(0, Math.min(ordered.length, 9));
-    if (subset.length >= 5) return subset;
-    return Array.from({ length: 5 }, (_, i) => subset[i % subset.length]);
+    const firstVideo = source.find(item => item.mediaType === 'video');
+    const ordered = firstVideo ? [firstVideo, ...source.filter(item => item !== firstVideo)] : source;
+    return ordered.slice(0, 9);
   }, [items]);
 
   useEffect(() => {
@@ -193,6 +190,7 @@ export default function HeroCarousel({ items, category, onSelectPhoto }: HeroCar
             const offset = getCircularOffset(idx, safeActive, total);
             const isCenter = offset === 0;
             const isVisible = Math.abs(offset) <= (isMobile ? 1 : 2);
+            if (!isVisible) return null;
             const style = getCardTransformStyle(offset);
 
             return (
@@ -230,30 +228,8 @@ export default function HeroCarousel({ items, category, onSelectPhoto }: HeroCar
                   }`}
                 >
                   <div className="relative h-full w-full overflow-hidden rounded-[5px] bg-zinc-950">
-                    {item.mediaType === 'video' ? (
-                      <>
-                        <img src={item.img} alt="Vídeo" loading="lazy" decoding="async" draggable={false}
-                          className={`h-full w-full object-cover ${
-                            isCenter ? 'opacity-100' : 'opacity-80'
-                          }`}
-                        />
-                        {isCenter ? (
-                          <div className="pointer-events-none absolute top-3 right-3 z-20 flex h-8 w-8 items-center justify-center rounded-full bg-black/70 text-white">
-                            <Play className="h-3.5 w-3.5 fill-white" />
-                          </div>
-                        ) : null}
-                      </>
-                    ) : (
-                      <img
-                        src={item.img}
-                        alt={item.title}
-                        draggable={false}
-                        decoding="async"
-                        className={`h-full w-full object-cover ${
-                          isCenter ? 'opacity-100' : 'opacity-80'
-                        }`}
-                      />
-                    )}
+                    <MediaPreview photo={item} priority={isCenter} autoplay={isCenter}
+                      className={isCenter ? 'opacity-100' : 'opacity-80'} />
 
                     {/* ONLY THE PRINCIPAL CENTER CARD SHOWS BOTTOM ANIMATED TEXT */}
                     {isCenter ? (

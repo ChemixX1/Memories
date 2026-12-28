@@ -118,7 +118,7 @@ export default function ProhibidosPinModal({
       </div>
 
       {/* PURE BLACK CONTAINER WITH WHITE MONTSERRAT LETTERS */}
-      <div className="animate-modal-dark relative z-10 w-full max-w-[410px] rounded-3xl border border-white/25 bg-black px-6 py-7 text-white shadow-[0_35px_100px_rgba(0,0,0,1),0_0_50px_rgba(255,255,255,0.06)] sm:px-8 sm:py-8">
+      <div className="animate-modal-dark relative z-10 max-h-[94dvh] w-full max-w-[410px] overflow-y-auto rounded-3xl border border-white/25 bg-black px-6 py-7 text-white shadow-[0_35px_100px_rgba(0,0,0,1),0_0_50px_rgba(255,255,255,0.06)] sm:px-8 sm:py-8">
         {/* Close button */}
         <button
           type="button"

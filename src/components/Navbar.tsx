@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { Lock, LogOut, X } from 'lucide-react';
-const logoImg = '/api/file?zone=portada&name=logo.webp';
-import { NAV_CATEGORIES, type PhotoCategory } from '../data/photos';
+const logoImg = '/portada/logo.webp';
+import { NAV_CATEGORIES, type AlbumSection } from '../data/photos';
 
 interface NavbarProps {
-  selectedCategory: PhotoCategory;
+  selectedCategory: AlbumSection;
   isProhibidosUnlocked: boolean;
-  onSelectCategory: (cat: PhotoCategory) => void;
+  onSelectCategory: (cat: AlbumSection) => void;
   onLogout: () => void;
 }
 
@@ -62,7 +62,7 @@ export default function Navbar({
     };
   }, [mobileMenuOpen]);
 
-  const handleNavClick = (cat: PhotoCategory) => {
+  const handleNavClick = (cat: AlbumSection) => {
     setMobileMenuOpen(false);
     onSelectCategory(cat);
   };
@@ -79,7 +79,7 @@ export default function Navbar({
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Abrir menú de navegación"
               aria-expanded={mobileMenuOpen}
-              className="flex h-11 w-11 cursor-pointer flex-col items-center justify-center gap-[5px] rounded-xl bg-white/[0.08] text-white transition hover:bg-white/15 active:scale-95 md:hidden"
+              className="flex h-11 w-11 cursor-pointer flex-col items-center justify-center gap-[5px] rounded-xl bg-white/[0.08] text-white transition hover:bg-white/15 active:scale-95 lg:hidden"
             >
               <span className="block h-[2px] w-5 rounded-full bg-white" />
               <span className="block h-[2px] w-5 rounded-full bg-white" />
@@ -87,7 +87,7 @@ export default function Navbar({
             </button>
 
             {/* Significantly enlarged Desktop Logo on the LEFT */}
-            <div className="relative hidden items-center md:flex">
+            <div className="relative hidden items-center lg:flex">
               <img
                 src={logoImg}
                 alt="Delia & Jose Logo"
@@ -99,16 +99,17 @@ export default function Navbar({
           {/* CENTER (DESKTOP): Navigation Options WITHOUT white underline */}
           <nav
             aria-label="Secciones de recuerdos"
-            className="hidden items-center gap-3 md:flex lg:gap-7"
+            className="hidden items-center gap-1 lg:flex xl:gap-4"
           >
             {NAV_CATEGORIES.map(item => {
               const isActive = selectedCategory === item.id;
               return (
                 <button
                   key={item.id}
+                  aria-current={isActive ? 'page' : undefined}
                   type="button"
                   onClick={() => handleNavClick(item.id)}
-                  className={`group relative flex cursor-pointer items-center gap-2 rounded-full px-3.5 py-2 font-montserrat text-xs font-semibold tracking-[0.08em] uppercase transition-all lg:text-[13px] ${
+                  className={`group relative flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-2 xl:px-3.5 py-2 font-montserrat text-xs font-semibold tracking-[0.08em] uppercase transition-all xl:text-[13px] ${
                     isActive
                       ? 'bg-white/[0.09] font-bold text-white shadow-[0_0_20px_rgba(255,255,255,0.12)]'
                       : item.isProhibidos
@@ -136,7 +137,7 @@ export default function Navbar({
 
           {/* RIGHT SIDE: Significantly enlarged Mobile Logo on right; Desktop Logout */}
           <div className="flex items-center gap-2.5">
-            <div className="relative flex items-center md:hidden">
+            <div className="relative flex items-center lg:hidden">
               <img
                 src={logoImg}
                 alt="Delia & Jose Logo"
@@ -149,7 +150,7 @@ export default function Navbar({
               onClick={onLogout}
               title="Cerrar sesión"
               aria-label="Cerrar sesión"
-              className="hidden h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/[0.06] text-zinc-300 transition hover:bg-white/15 hover:text-white md:inline-flex"
+              className="hidden h-10 w-10 cursor-pointer items-center justify-center rounded-full bg-white/[0.06] text-zinc-300 transition hover:bg-white/15 hover:text-white lg:inline-flex"
             >
               <LogOut className="h-4 w-4" />
             </button>
@@ -193,6 +194,7 @@ export default function Navbar({
                   return (
                     <button
                       key={item.id}
+                  aria-current={isActive ? 'page' : undefined}
                       type="button"
                       onClick={() => handleNavClick(item.id)}
                       className={`flex w-full cursor-pointer items-center justify-between rounded-2xl px-5 py-4 text-left font-montserrat text-base font-bold tracking-wider uppercase transition ${

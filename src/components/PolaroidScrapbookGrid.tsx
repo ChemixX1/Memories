@@ -1,8 +1,10 @@
-import { Heart, Play } from 'lucide-react';
+import { MediaPreview } from './MediaPreview';
+import { Heart } from 'lucide-react';
 import type { CollagePhotoItem } from '../data/photos';
 
 interface PolaroidScrapbookGridProps {
   items: CollagePhotoItem[];
+  privateAlbum?: boolean;
   onSelectPhoto: (photo: CollagePhotoItem) => void;
 }
 
@@ -114,50 +116,47 @@ function SatinRibbonBow() {
 
 export default function PolaroidScrapbookGrid({
   items,
+  privateAlbum = false,
   onSelectPhoto
 }: PolaroidScrapbookGridProps) {
   if (!items.length) return null;
 
-  // Offset slightly from index 2 if enough photos exist so 3x3 shows fresh memories while still looping if fewer
-  const startOffset = items.length > 9 ? 3 : 0;
-  const nineItems: CollagePhotoItem[] = Array.from({ length: 9 }, (_, idx) => {
-    const base = items[(startOffset + idx) % items.length];
-    return base;
-  });
+  // Only real entries. The private album uses the entire collection once.
+  const start = items.length >= 12 ? 3 : 0;
+  const visibleItems = privateAlbum ? items : items.slice(start, start + 9);
 
   return (
     <section
-      aria-label="Juntos siempre"
+      aria-label={privateAlbum ? 'Álbum de Prohibidos' : 'Juntos siempre'}
       className="relative w-full bg-black px-4 py-8 sm:px-6 sm:py-10"
     >
-      <div className="mx-auto max-w-[1000px]">
+      <div className={privateAlbum ? 'mx-auto max-w-[1340px]' : 'mx-auto max-w-[1000px]'}>
         {/* Romantic Heading: "Juntos siempre" */}
         <div className="mb-8 flex flex-col items-center text-center sm:mb-10">
           <span className="font-handwriting text-2xl text-zinc-300 sm:text-3xl">
             Cada instante juntos nos hace crecer ♡
           </span>
           <h2 className="mt-1 font-editorial text-4xl font-semibold tracking-wide text-white italic sm:text-5xl">
-            Juntos siempre
+            {privateAlbum ? 'Prohibidos' : 'Juntos siempre'}
           </h2>
         </div>
 
-        {/* Snug 3 ROWS x 3 COLUMNS Scrapbook Polaroid Grid */}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 md:gap-x-4 md:gap-y-6 lg:gap-x-5 lg:gap-y-7">
-          {nineItems.map((photo, idx) => {
+        <div className={privateAlbum ? 'private-album' : 'grid grid-cols-1 gap-6 sm:grid-cols-2 md:grid-cols-3 md:gap-x-4 md:gap-y-6 lg:gap-x-5 lg:gap-y-7'}>
+          {visibleItems.map((photo, idx) => {
             const tiltClass = CARD_ROTATIONS[idx % CARD_ROTATIONS.length];
             const tapeTilt = TAPE_ROTATIONS[idx % TAPE_ROTATIONS.length];
-            const noteBadge = SCRAPBOOK_NOTES[idx];
+            const noteBadge = privateAlbum ? undefined : SCRAPBOOK_NOTES[idx];
             const hasCrimsonHeart = idx === 1 || idx === 4 || idx === 6;
             const hasSketchHearts = idx === 2 || idx === 7;
             const hasCornerBow = idx === 8;
 
             return (
-              <div key={`${photo.id}-slot-${idx}`} className="relative flex items-center justify-center">
+              <div key={photo.id} className="album-slot relative flex items-center justify-center">
                 <article
                   onClick={() => onSelectPhoto(photo)}
                   role="button"
                   tabIndex={0}
-                  aria-label={photo.polaroidNote || photo.title}
+                  aria-label={photo.sourceTitle || photo.polaroidNote || photo.title}
                   onKeyDown={e => {
                     if (e.key === 'Enter' || e.key === ' ') {
                       e.preventDefault();
@@ -173,25 +172,9 @@ export default function PolaroidScrapbookGrid({
                   />
 
                   {/* Photo / Video Well */}
-                  <div className="relative aspect-[4/4.4] w-full overflow-hidden bg-zinc-900 ring-1 ring-black/10">
-                    {photo.mediaType === 'video' ? (
-                      <>
-                        <img src={photo.img} alt="Vídeo" loading="lazy" decoding="async" draggable={false}
-                          className="h-full w-full object-cover"
-                        />
-                        <div className="pointer-events-none absolute top-2.5 left-2.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/70 text-white">
-                          <Play className="h-3.5 w-3.5 fill-white" />
-                        </div>
-                      </>
-                    ) : (
-                      <img
-                        src={photo.img}
-                        alt={photo.title}
-                        loading="lazy"
-                        decoding="async"
-                        className="h-full w-full object-cover"
-                      />
-                    )}
+                  <div className="relative aspect-[4/4.4] w-full overflow-hidden bg-zinc-900 ring-1 ring-black/10"
+                    style={privateAlbum ? {aspectRatio: Math.max(.66, Math.min(1.42, photo.width / photo.height))} : undefined}>
+                    <MediaPreview photo={photo} />
 
                     <div
                       aria-hidden="true"
