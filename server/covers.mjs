@@ -24,10 +24,29 @@ async function original(name) {
   }
 }
 
+// Leave the outside of the rounded rectangle transparent against the tab bar.
+async function favicon(logo) {
+  const panel = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="384" height="384">
+    <rect x="2" y="38" width="380" height="308" rx="58" fill="#28252c" stroke="#c6bbc1" stroke-width="4"/>
+  </svg>`)
+  const artwork = await sharp(logo).resize(358, 288, { fit: 'inside' }).png().toBuffer()
+  const tile = await sharp(panel).composite([{input:artwork,gravity:'centre'}]).png().toBuffer()
+  return sharp(tile).resize(96,96).png({compressionLevel:9}).toBuffer()
+}
+
 export function coverAssets() {
   return {
     name: 'public-login-images',
-    apply: 'build',
+    configureServer(server) {
+      server.middlewares.use('/favicon.png', async (_req, res, next) => {
+        try {
+          const logo = await original('logo')
+          if (!logo) return next()
+          res.setHeader('Content-Type', 'image/png')
+          res.end(await favicon(logo))
+        } catch (error) { next(error) }
+      })
+    },
     enforce: 'post',
     async generateBundle(_options, bundle) {
       const page = bundle['index.html']
@@ -47,6 +66,9 @@ export function coverAssets() {
           page.source = String(page.source).replaceAll('/portada/' + file + '.webp', path)
         }
         emit(name, bytes)
+        if (name === 'logo') {
+          this.emitFile({type:'asset', fileName:'favicon.png', source:await favicon(bytes)})
+        }
         if (width) {
           const smaller = await sharp(bytes).resize({width, withoutEnlargement:true})
             .webp({quality:86, effort:6}).toBuffer()
