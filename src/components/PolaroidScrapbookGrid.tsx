@@ -54,10 +54,11 @@ const SCRAPBOOK_NOTES: Record<number, { text: string; positionClass: string }> =
 function DoubleSketchHearts({ className = '' }: { className?: string }) {
   return (
     <svg
+      data-card-decor
       viewBox="0 0 48 34"
       fill="none"
       aria-hidden="true"
-      className={`pointer-events-none ${className}`}
+      className={`pointer-events-none transition-opacity duration-300 ${className}`}
     >
       <path
         d="M14 27C14 27 4 19.5 4 12C4 8.2 7 5.5 10.2 5.5C12.3 5.5 13.7 6.8 14.5 8.4C15.4 6.8 17 5.5 19.1 5.5C22.4 5.5 25 8.2 25 12C25 19.4 14 27 14 27Z"
@@ -163,12 +164,13 @@ export default function PolaroidScrapbookGrid({
                       onSelectPhoto(photo);
                     }
                   }}
-                  className={`group relative w-full max-w-[320px] cursor-pointer bg-white p-2.5 pb-4 text-zinc-900 shadow-[0_16px_36px_rgba(0,0,0,0.88)] transition-transform duration-300 ease-out hover:z-20 hover:-translate-y-1 hover:scale-[1.02] sm:p-3 sm:pb-5 ${tiltClass}`}
+                  className={`media-card group relative w-full max-w-[320px] cursor-pointer bg-white p-2.5 pb-4 text-zinc-900 shadow-[0_16px_36px_rgba(0,0,0,0.88)] transition-[transform,background-color,color,box-shadow] duration-300 ease-out hover:z-20 hover:-translate-y-1 hover:scale-[1.02] sm:p-3 sm:pb-5 ${tiltClass}`}
                 >
                   {/* Top Translucent Washi Tape */}
                   <div
+                    data-card-decor
                     aria-hidden="true"
-                    className={`pointer-events-none absolute -top-2.5 left-1/2 z-20 h-5 w-22 -translate-x-1/2 border border-white/40 bg-zinc-200/55 shadow-sm backdrop-blur-[2px] ${tapeTilt}`}
+                    className={`pointer-events-none absolute -top-2.5 left-1/2 z-20 h-5 w-22 -translate-x-1/2 border border-white/40 bg-zinc-200/55 shadow-sm backdrop-blur-[2px] transition-opacity duration-300 ${tapeTilt}`}
                   />
 
                   {/* Photo / Video Well */}
@@ -187,7 +189,7 @@ export default function PolaroidScrapbookGrid({
                   </div>
 
                   {/* White Polaroid Bottom Chin */}
-                  <div className="mt-3 flex min-h-[62px] flex-col items-center justify-center gap-0.5 px-1.5 text-center">
+                  <div data-card-decor className="mt-3 flex min-h-[62px] flex-col items-center justify-center gap-0.5 px-1.5 text-center transition-opacity duration-300">
                     <p className="font-montserrat text-[13px] leading-tight font-bold tracking-wide text-zinc-900 uppercase sm:text-sm">
                       {photo.title}
                     </p>
@@ -198,8 +200,9 @@ export default function PolaroidScrapbookGrid({
 
                   {noteBadge ? (
                     <div
+                      data-card-decor
                       aria-hidden="true"
-                      className={`pointer-events-none absolute z-30 rounded-sm border border-rose-200/60 bg-[#f6e6e8] px-2 py-1 text-center shadow-[0_8px_20px_rgba(0,0,0,0.55)] ${noteBadge.positionClass}`}
+                      className={`pointer-events-none absolute z-30 rounded-sm border border-rose-200/60 bg-[#f6e6e8] px-2 py-1 text-center shadow-[0_8px_20px_rgba(0,0,0,0.55)] transition-opacity duration-300 ${noteBadge.positionClass}`}
                     >
                       <p className="font-handwriting whitespace-pre-line text-[14px] leading-tight font-semibold text-[#5a222b]">
                         {noteBadge.text}
@@ -209,8 +212,9 @@ export default function PolaroidScrapbookGrid({
 
                   {hasCrimsonHeart ? (
                     <div
+                      data-card-decor
                       aria-hidden="true"
-                      className={`pointer-events-none absolute z-30 ${
+                      className={`pointer-events-none absolute z-30 transition-opacity duration-300 ${
                         idx === 4 ? '-right-2.5 -bottom-2.5 rotate-12' : '-top-2.5 -left-2 -rotate-12'
                       }`}
                     >
@@ -224,8 +228,9 @@ export default function PolaroidScrapbookGrid({
 
                   {hasCornerBow ? (
                     <div
+                      data-card-decor
                       aria-hidden="true"
-                      className="pointer-events-none absolute -right-4 -bottom-5 z-30 rotate-[-8deg]"
+                      className="pointer-events-none absolute -right-4 -bottom-5 z-30 rotate-[-8deg] transition-opacity duration-300"
                     >
                       <SatinRibbonBow />
                     </div>

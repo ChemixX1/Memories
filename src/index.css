@@ -21,7 +21,7 @@
     width: 100%;
     margin: 0;
     padding: 0;
-    overflow-x: hidden;
+    overflow-x: clip;
     background-color: #000000;
     color: #ffffff;
     font-family: var(--font-sans);
@@ -35,10 +35,6 @@
 
   #root:not(:empty):not(:has(> .login-screen)) {
     background-color: #000;
-  }
-
-  body:has(#root > :not(.login-screen)):not(:has(.login-screen)) #login-background {
-    display: none;
   }
 }
 
@@ -79,17 +75,127 @@
 }
 
 .login-zoom {
-  transform: scale(1);
-  transition: transform 180ms ease, background-color 180ms ease;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    transform 300ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 260ms ease,
+    box-shadow 300ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
 }
 
 .login-zoom:hover,
 .login-zoom:focus-within,
 .login-zoom:focus-visible {
-  transform: scale(1.045);
+  transform: translate3d(0, 0, 0) scale(1.014);
 }
 
-/* Hero card bottom caption reveal animations on container change */
+.login-zoom-button:hover:not(:disabled),
+.login-zoom-button:focus-visible:not(:disabled) {
+  transform: translate3d(0, 0, 0) scale(1.022);
+}
+
+.login-zoom-button:active:not(:disabled) {
+  transform: translate3d(0, 0, 0) scale(0.985);
+  transition-duration: 130ms;
+}
+
+.login-zoom-button:disabled {
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+.login-input:-webkit-autofill,
+.login-input:-webkit-autofill:hover,
+.login-input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #ffffff;
+  caret-color: #ffffff;
+  transition: background-color 9999s ease-in-out 0s;
+}
+
+@keyframes pageFadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.animate-page-reveal {
+  animation: pageFadeIn 240ms ease-out both;
+}
+
+/* Keep card frames dark until their thumbnail has loaded so page refreshes never flash empty white borders. */
+.media-card:has([data-media-ready="0"]) {
+  background-color: #000000 !important;
+  border-color: transparent !important;
+  color: transparent !important;
+  box-shadow: none !important;
+}
+
+.media-card:has([data-media-ready="0"]) [data-card-decor] {
+  opacity: 0 !important;
+}
+
+.hero-stage {
+  container-type: size;
+  width: min(42%, 36svh, 268px);
+  --slide-step: 85%;
+  --slide-tilt: -12deg;
+  --slide-scale: .58;
+  --slide-bright: .82;
+}
+
+@media (width < 48rem) {
+  .hero-stage:has(> :only-child) { width: min(68%, 40svh, 290px); }
+}
+
+@media (min-width: 48rem) {
+  .hero-stage {
+    width: min(30%, clamp(240px, (100svh - 400px) / 1.5, 324px));
+    max-height: clamp(320px, 100svh - 400px, 486px);
+    --slide-step: 104%;
+    --slide-tilt: -16deg;
+    --slide-scale: .9;
+  }
+}
+
+@media (min-width: 64rem) {
+  .hero-stage {
+    width: min(16%, clamp(160px, (100svh - 400px) / 1.5, 260px));
+    max-height: clamp(240px, 100svh - 400px, 390px);
+  }
+}
+
+.hero-slide {
+  transition: transform 420ms cubic-bezier(.22, 1, .36, 1), filter 420ms ease;
+}
+
+.hero-slide :is(img, video) { object-fit: contain; }
+
+.hero-slide[data-offset="0"] { z-index: 4; }
+.hero-slide[data-offset="-1"] { --side: -1; z-index: 3; }
+.hero-slide[data-offset="1"] { --side: 1; z-index: 3; }
+.hero-slide[data-offset="-2"] { --side: -1; z-index: 2; --slide-step: 188%; --slide-tilt: -20deg; --slide-scale: .78; --slide-bright: .68; }
+.hero-slide[data-offset="2"] { --side: 1; z-index: 2; --slide-step: 188%; --slide-tilt: -20deg; --slide-scale: .78; --slide-bright: .68; }
+.hero-slide[data-offset="3"] { --side: 1; z-index: 1; --slide-step: 262%; --slide-tilt: -25deg; --slide-scale: .69; --slide-bright: .54; }
+
+@media (min-width: 64rem) {
+  .hero-slide[data-offset="-1"],
+  .hero-slide[data-offset="1"] {
+    --slide-step: 102%;
+    --slide-tilt: -14deg;
+    --slide-scale: .88;
+    --slide-bright: .84;
+  }
+}
+
+.hero-slide:not([data-offset="0"]) {
+  transform: translateX(calc(var(--side) * var(--slide-step))) perspective(1250px)
+    rotateY(calc(var(--side) * var(--slide-tilt))) scale(var(--slide-scale));
+  filter: brightness(var(--slide-bright));
+}
+
+/* Reveal the caption below the selected cover. */
 @keyframes heroTagReveal {
   0% {
     opacity: 0;
@@ -143,7 +249,7 @@
 }
 
 .animate-hero-line {
-  transform-origin: left center;
+  transform-origin: center;
   animation: heroLineExpand 340ms cubic-bezier(0.22, 1, 0.36, 1) 90ms both;
 }
 
@@ -415,5 +521,22 @@
   .private-album .font-montserrat { font-size: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
+  .hero-slide { transition: none; }
+  .animate-hero-tag, .animate-hero-title, .animate-hero-line, .animate-hero-subtitle {
+    animation: none;
+  }
   .private-album .album-slot { animation: none; }
+  .animate-page-reveal { animation: none; }
+  .login-zoom {
+    transition: background-color 200ms ease, box-shadow 200ms ease;
+    will-change: auto;
+  }
+  .login-zoom:hover,
+  .login-zoom:focus-within,
+  .login-zoom:focus-visible,
+  .login-zoom-button:hover:not(:disabled),
+  .login-zoom-button:focus-visible:not(:disabled),
+  .login-zoom-button:active:not(:disabled) {
+    transform: none;
+  }
 }

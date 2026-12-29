@@ -10,6 +10,19 @@ const PhotoLightbox = lazy(() => import('./components/PhotoLightbox'))
 const ProhibidosPinModal = lazy(() => import('./components/ProhibidosPinModal'))
 const AddPhotoModal = lazy(() => import('./components/AddPhotoModal'))
 
+const SESSION_HINT_KEY = 'memories:session'
+
+function readSessionHint() {
+  try { return sessionStorage.getItem(SESSION_HINT_KEY) === '1' } catch { return false }
+}
+
+function writeSessionHint(active: boolean) {
+  try {
+    if (active) sessionStorage.setItem(SESSION_HINT_KEY, '1')
+    else sessionStorage.removeItem(SESSION_HINT_KEY)
+  } catch { /* ignore storage restrictions */ }
+}
+
 function notify(event: 'lock' | 'logout' | 'changed') {
   if (!('BroadcastChannel' in window)) return
   const channel = new BroadcastChannel('memories')
@@ -19,6 +32,7 @@ function notify(event: 'lock' | 'logout' | 'changed') {
 
 export default function App() {
   const [guest, setGuest] = useState(false)
+  const [sessionHint, setSessionHint] = useState(readSessionHint)
   const [selectedCategory, setSelectedCategory] = useState<AlbumSection>('Inicio')
   const [categoryPhotos, setPhotos] = useState<CollagePhotoItem[]>([])
   const [isPinModalOpen, setIsPinModalOpen] = useState(false)
@@ -43,6 +57,8 @@ export default function App() {
 
   const leave = useCallback(() => {
     clear()
+    writeSessionHint(false)
+    setSessionHint(false)
     setGuest(true)
     setSelectedCategory('Inicio')
     setUntil(0)
@@ -105,6 +121,46 @@ export default function App() {
   },[guest,leave,clear,selectedCategory])
 
   useEffect(() => {
+    if (!sessionHint || guest) return
+    void import('./components/Navbar')
+    void import('./components/Gallery')
+    void import('./components/HeroCarousel')
+  }, [sessionHint, guest])
+
+  // While on the login screen, progressively warm Inicio chunks starting from Hero.
+  useEffect(() => {
+    if (!guest && expires) return
+    let cancelled = false
+    const timer = window.setTimeout(() => {
+      void (async () => {
+        if (cancelled) return
+        await Promise.all([
+          import('./components/Navbar'),
+          import('./components/Gallery'),
+          import('./components/HeroCarousel'),
+        ])
+        if (cancelled) return
+        await import('./components/PolaroidScrapbookGrid')
+        if (cancelled) return
+        await Promise.all([
+          import('./components/MasonryDriftWall'),
+          import('./components/AmbientBackground'),
+        ])
+        if (cancelled) return
+        await Promise.all([
+          import('./components/PhotoLightbox'),
+          import('./components/AddPhotoModal'),
+          import('./components/ProhibidosPinModal'),
+        ])
+      })()
+    }, 150)
+    return () => {
+      cancelled = true
+      window.clearTimeout(timer)
+    }
+  }, [guest, expires])
+
+  useEffect(() => {
     if (guest) return
     let stale = false
     setLoading(true)
@@ -114,6 +170,8 @@ export default function App() {
       return loadAlbum(selectedCategory)
     }).then(data => {
       if (stale || !data) return
+      writeSessionHint(true)
+      setSessionHint(true)
       setLoading(false)
       setPhotos(data.items)
       setExpires(data.expires)
@@ -159,8 +217,15 @@ export default function App() {
     }
   }
 
-  if (guest || (!expires && !error)) return <>
+  // A valid session cookie can outlive the hint in this tab.
+  if (!guest && !expires && !error) {
+    return <div className="min-h-dvh w-full bg-black" aria-hidden="true" />
+  }
+
+  if (guest) return <>
     <LoginScreen onAuthenticated={() => {
+      writeSessionHint(true)
+      setSessionHint(true)
       setError('')
       setGuest(false)
       void import('./components/Navbar')
@@ -178,41 +243,39 @@ export default function App() {
   </div>
 
   return (
-    <div className="relative min-h-dvh w-full bg-black text-white">
-      {/* Sticky Top Navbar: No white line, much larger Logo on left (desktop) / right (mobile) */}
-      <div className="sticky top-0 z-40 min-h-24">
-        <Suspense fallback={null}>
+    <div className="animate-page-reveal relative min-h-dvh w-full bg-black text-white">
+      <Suspense fallback={<div className="min-h-dvh w-full bg-black" aria-hidden="true" />}>
+        <div className="sticky top-0 z-40 min-h-24">
           <Navbar
             selectedCategory={selectedCategory}
             isProhibidosUnlocked={isProhibidosUnlocked}
             onSelectCategory={handleSelectCategory}
             onLogout={handleLogout}
           />
-        </Suspense>
-      </div>
+        </div>
 
-      {/* Quick re-lock bar when inside Prohibidos */}
-      {selectedCategory === 'Prohibidos' && isProhibidosUnlocked ? (
-        <div className="flex items-center justify-center gap-3 bg-zinc-950 px-4 py-2 font-montserrat text-[11px] text-zinc-300">
-          <span className="tracking-wider uppercase">Zona Prohibida Desbloqueada</span>
-          <button
-            type="button"
-            onClick={() => handleSelectCategory('Inicio')}
-            className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-white/12 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase transition hover:bg-white hover:text-black"
-          >
-            <Lock className="h-3 w-3" />
-            Bloquear ahora
+        {/* Quick re-lock bar when inside Prohibidos */}
+        {selectedCategory === 'Prohibidos' && isProhibidosUnlocked ? (
+          <div className="flex items-center justify-center gap-3 bg-zinc-950 px-4 py-2 font-montserrat text-[11px] text-zinc-300">
+            <span className="tracking-wider uppercase">Zona Prohibida Desbloqueada</span>
+            <button
+              type="button"
+              onClick={() => handleSelectCategory('Inicio')}
+              className="inline-flex cursor-pointer items-center gap-1 rounded-full bg-white/12 px-2.5 py-0.5 text-[10px] font-bold tracking-wider text-white uppercase transition hover:bg-white hover:text-black"
+            >
+              <Lock className="h-3 w-3" />
+              Bloquear ahora
+            </button>
+          </div>
+        ) : null}
+
+        <div className={`flex justify-center pb-2 ${selectedCategory === 'Inicio' ? 'pt-7 lg:pt-2' : 'pt-2'}`}>
+          <button type="button" onClick={() => setAdding(true)}
+            className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-zinc-950 px-5 py-2 font-montserrat text-xs font-semibold text-white transition hover:bg-white hover:text-black">
+            <Plus className="h-4 w-4" /> Añadir recuerdo
           </button>
         </div>
-      ) : null}
 
-      <div className="flex justify-center py-2">
-        <button type="button" onClick={() => setAdding(true)}
-          className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-zinc-950 px-5 py-2 font-montserrat text-xs font-semibold text-white transition hover:bg-white hover:text-black">
-          <Plus className="h-4 w-4" /> Añadir recuerdo
-        </button>
-      </div>
-      <Suspense fallback={null}>
         {categoryPhotos.length > 0 && <Gallery key={selectedCategory} items={categoryPhotos}
           section={selectedCategory} onSelectPhoto={setActivePhoto}
           paused={hidden || adding || isPinModalOpen || !!activePhoto} />}

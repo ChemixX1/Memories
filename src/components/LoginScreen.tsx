@@ -32,7 +32,7 @@ export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
   };
 
   return (
-    <div className="login-screen font-montserrat relative flex min-h-dvh w-full flex-col items-stretch justify-end overflow-hidden tracking-normal md:flex-row">
+    <div className="login-screen animate-page-reveal font-montserrat relative flex min-h-dvh w-full flex-col items-stretch justify-end overflow-hidden tracking-normal md:flex-row">
       {/* Very subtle edge vignette only so people in the center remain vivid */}
       <div
         aria-hidden="true"
@@ -50,7 +50,7 @@ export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
       <div
         key={shakeKey}
         className={`font-montserrat relative z-10 flex w-full flex-col justify-center bg-black/72 px-6 py-8 tracking-normal text-white shadow-[0_-18px_50px_rgba(0,0,0,0.45)] backdrop-blur-md max-md:rounded-t-3xl md:mt-0 md:min-h-dvh md:w-[428px] md:rounded-none md:px-8 md:py-16 md:shadow-[-28px_0_70px_rgba(0,0,0,0.55)] ${
-          shakeKey > 0 && error ? 'animate-pin-shake' : 'animate-modal-dark'
+          shakeKey > 0 && error ? 'animate-pin-shake' : ''
         }`}
       >
         {/* Logo inside container */}
@@ -63,25 +63,29 @@ export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
         </div>
 
         {/* Welcome Text below logo — pure Montserrat, zero extra letter-spacing */}
-        <p className="font-montserrat mx-auto mb-8 max-w-[340px] text-center text-xs leading-relaxed font-medium tracking-normal text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] sm:text-[13px]">
-          Aquí viven nuestros recuerdos, cada momento que elegimos guardar juntos. Un pedacito de nosotros, para siempre.
+        <p className="font-montserrat mx-auto mb-8 max-w-[356px] text-center text-xs leading-relaxed font-medium text-pretty tracking-normal text-white drop-shadow-[0_2px_6px_rgba(0,0,0,0.95)] sm:text-[13px]">
+          Este es nuestro espacio privado para guardar cada recuerdo y revivir cada momento bonito que compartimos juntos
         </p>
 
         {/* Form */}
-        <form onSubmit={handleSubmit} className="font-montserrat space-y-5 tracking-normal">
+        <form onSubmit={handleSubmit} autoComplete="off" className="font-montserrat space-y-5 tracking-normal">
           <div>
             <label
               htmlFor="login-user"
-              className="font-montserrat mb-1 block text-xs font-semibold tracking-normal text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]"
+              className="font-montserrat mb-1.5 block text-xs font-semibold tracking-normal text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]"
             >
               Usuario
             </label>
-            <div className="login-zoom relative">
-              <CircleUserRound className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-white/90" />
+            <div className="login-zoom group relative flex h-14 items-center rounded-2xl bg-black/34 hover:bg-black/42 focus-within:bg-black/50 focus-within:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.22),0_10px_28px_rgba(0,0,0,0.34)]">
+              <CircleUserRound className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-white/80 transition-colors duration-250 group-hover:text-white/95 group-focus-within:text-white" />
               <input
                 id="login-user"
                 type="text"
-                autoComplete="username"
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                aria-autocomplete="none"
                 value={username}
                 onChange={e => {
                   setUsername(e.target.value);
@@ -89,7 +93,7 @@ export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
                 }}
                 placeholder="Usuario"
                 required
-                className="font-montserrat h-14 w-full rounded-2xl border-0 bg-black/34 py-4 pr-4 pl-12 text-sm font-medium tracking-normal text-white placeholder-white/75 outline-none"
+                className="login-input font-montserrat h-full w-full rounded-2xl border-0 bg-transparent py-4 pr-4 pl-12 text-sm font-medium tracking-normal text-white placeholder-white/70 outline-none"
               />
             </div>
           </div>
@@ -97,16 +101,20 @@ export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
           <div>
             <label
               htmlFor="login-pass"
-              className="font-montserrat mb-1 block text-xs font-semibold tracking-normal text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]"
+              className="font-montserrat mb-1.5 block text-xs font-semibold tracking-normal text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.95)]"
             >
               Contraseña
             </label>
-            <div className="login-zoom relative">
-              <KeyRound className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-white/90" />
+            <div className="login-zoom group relative flex h-14 items-center rounded-2xl bg-black/34 hover:bg-black/42 focus-within:bg-black/50 focus-within:shadow-[inset_0_0_0_1px_rgba(255,255,255,0.22),0_10px_28px_rgba(0,0,0,0.34)]">
+              <KeyRound className="pointer-events-none absolute top-1/2 left-4 h-5 w-5 -translate-y-1/2 text-white/80 transition-colors duration-250 group-hover:text-white/95 group-focus-within:text-white" />
               <input
                 id="login-pass"
                 type={showPassword ? 'text' : 'password'}
-                autoComplete="current-password"
+                autoComplete="off"
+                autoCorrect="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                aria-autocomplete="none"
                 value={password}
                 onChange={e => {
                   setPassword(e.target.value);
@@ -114,13 +122,13 @@ export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
                 }}
                 placeholder="Contraseña"
                 required
-                className="font-montserrat h-14 w-full rounded-2xl border-0 bg-black/34 py-4 pr-12 pl-12 text-sm font-medium tracking-normal text-white placeholder-white/75 outline-none"
+                className="login-input font-montserrat h-full w-full rounded-2xl border-0 bg-transparent py-4 pr-12 pl-12 text-sm font-medium tracking-normal text-white placeholder-white/70 outline-none"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(v => !v)}
                 aria-label={showPassword ? 'Ocultar contraseña' : 'Ver contraseña'}
-                className="absolute top-1/2 right-3 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-white/85 transition hover:bg-black/30 hover:text-white"
+                className="absolute top-1/2 right-3 flex h-9 w-9 -translate-y-1/2 cursor-pointer items-center justify-center rounded-lg text-white/80 transition hover:bg-black/30 hover:text-white"
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -138,7 +146,7 @@ export default function LoginScreen({ onAuthenticated }: LoginScreenProps) {
 
           <button
             type="submit" disabled={sending}
-            className="login-zoom font-montserrat mt-3 flex h-14 w-full cursor-pointer items-center justify-center rounded-2xl bg-white py-4 text-sm font-bold tracking-normal text-black"
+            className="login-zoom login-zoom-button font-montserrat mx-auto mt-3 flex h-14 w-full max-w-[252px] cursor-pointer items-center justify-center rounded-2xl bg-white px-6 py-4 text-sm font-bold tracking-normal text-black shadow-[0_8px_22px_rgba(0,0,0,0.32)] hover:bg-white/96 hover:shadow-[0_12px_28px_rgba(0,0,0,0.42)] disabled:cursor-not-allowed disabled:opacity-75"
           >
             {sending ? 'Entrando…' : 'Iniciar Sesión'}
           </button>

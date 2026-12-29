@@ -1,0 +1,111 @@
+.album-header {
+  --menu-ease: cubic-bezier(.4, 0, .2, 1);
+  --menu-accent: oklch(84.42% .19 202.24);
+}
+
+@media (width < 64rem) {
+  html:has(.menu-toggle[aria-expanded="true"]) {
+    overflow: hidden;
+  }
+}
+
+.menu-toggle svg {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  fill: currentColor;
+  transition: opacity 400ms var(--menu-ease) 100ms, transform 400ms var(--menu-ease) 100ms;
+}
+
+.menu-toggle[aria-expanded="true"] svg:first-child,
+.menu-toggle[aria-expanded="false"] svg:last-child {
+  opacity: 0;
+  transition-delay: 0ms;
+  transform: rotate(45deg);
+}
+
+.menu-toggle[aria-expanded="false"] svg:last-child {
+  transform: rotate(-45deg);
+}
+
+/* The panel moves behind the one stationary logo and toggle. */
+.mobile-nav {
+  padding-block: 96px max(20px, env(safe-area-inset-bottom));
+  color: rgb(255 255 255 / 80%);
+  background: oklch(17.76% 0 0 / 70%);
+  -webkit-backdrop-filter: blur(24px) saturate(120%);
+  backdrop-filter: blur(24px) saturate(120%);
+  transition: transform 600ms var(--menu-ease), visibility 0s;
+}
+
+.mobile-nav[inert] {
+  visibility: hidden;
+  transform: translate3d(0, -100%, 0);
+  transition-delay: 0s, 600ms;
+}
+
+.mobile-nav-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  position: relative;
+  width: 100%;
+  padding: clamp(10px, 3.3dvh, 24px) 16px;
+  cursor: pointer;
+  font-size: 22px;
+  line-height: 1.6;
+  text-align: center;
+  transition: opacity 300ms var(--menu-ease), transform 300ms var(--menu-ease);
+}
+
+.mobile-nav[inert] .mobile-nav-link {
+  opacity: 0;
+  transform: translate3d(0, -32px, 0);
+}
+
+.mobile-nav-link::after {
+  content: '';
+  position: absolute;
+  inset: auto 64px 8px;
+  height: 4px;
+  background: var(--menu-accent);
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 400ms var(--menu-ease);
+}
+
+.mobile-nav-link:is(:hover, :active, :focus-visible)::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.mobile-logout {
+  margin-top: clamp(8px, 9dvh, 64px);
+}
+
+@media (max-width: 400px), (max-height: 420px) {
+  .mobile-nav-link { font-size: 18px; }
+}
+
+@media (orientation: landscape) and (max-height: 480px) {
+  .mobile-nav { padding-block: 8px max(8px, env(safe-area-inset-bottom)); }
+  .mobile-nav-link {
+    width: 56vw;
+    margin-inline: auto;
+    padding-block: clamp(6px, 2.5dvh, 12px);
+    font-size: 18px;
+  }
+  .mobile-logout {
+    margin: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .menu-toggle svg,
+  .mobile-nav,
+  .mobile-nav-link,
+  .mobile-nav-link::after {
+    transition-property: none;
+  }
+}

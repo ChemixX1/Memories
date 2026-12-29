@@ -401,11 +401,11 @@ export default function MasonryDriftWall({
                         }}
                       >
                         <div
-                          className="masonry-tile-frame relative h-full w-full rounded-[4px] border border-white bg-white opacity-[0.95] shadow-[0_14px_28px_-12px_rgba(0,0,0,0.88)]"
+                          className="media-card masonry-tile-frame relative h-full w-full rounded-[4px] border border-white bg-white opacity-[0.95] shadow-[0_14px_28px_-12px_rgba(0,0,0,0.88)]"
                           style={{ padding: `${card.frameBorder}px` }}
                         >
                           <div
-                            className="relative flex h-full w-full flex-col justify-between rounded-[3px] bg-white text-zinc-900"
+                            className="relative flex h-full w-full flex-col justify-between rounded-[3px] bg-inherit text-zinc-900"
                             style={{
                               paddingTop: `${card.padTop}px`,
                               paddingLeft: `${card.padSide}px`,
@@ -424,7 +424,7 @@ export default function MasonryDriftWall({
                               </div>
                             </div>
 
-                            <div className="flex min-h-[30px] flex-col justify-center gap-0.5 pt-1">
+                            <div data-card-decor className="flex min-h-[30px] flex-col justify-center gap-0.5 pt-1 transition-opacity duration-300">
                               <span className="font-montserrat truncate text-[10px] font-bold tracking-wide text-zinc-900 uppercase">
                                 {card.photo.title}
                               </span>
