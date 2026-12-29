@@ -9,7 +9,7 @@ export function requireValue(condition, status=400) {
   if (!condition) throw new HttpError(status)
 }
 
-const digest = text => createHash('sha256').update(text).digest('hex')
+export const digest = text => createHash('sha256').update(text).digest('hex')
 export const sign = text => createHmac('sha256',process.env.MEMORIES_PEPPER).update(text).digest('hex')
 export const normalize = value => value.trim().toLowerCase().replace(/\s+/g,'')
 export const keyOf = (user, password) => JSON.stringify([normalize(user),normalize(password)])

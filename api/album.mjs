@@ -1,4 +1,5 @@
 import { db, checked, categories, tableFor } from '../server/db.mjs'
+import { checkDevice } from '../server/devices.mjs'
 import { requireValue, verify, clientId, openSession, closeSession, limit, keyOf, session, route, json, bodyOf } from '../server/access.mjs'
 
 async function checkAccess(field, value, scope) {
@@ -8,13 +9,18 @@ async function checkAccess(field, value, scope) {
 }
 
 export default route(async (req,res)=>{
-  const {action,username,password,pin,category}=await bodyOf(req)
+  const {action,username,password,pin,category,pattern,device}=await bodyOf(req)
   if (action==='login') {
     requireValue([username,password].every(t=>typeof t==='string' && t.length>0 && t.length<=160))
     const scope='login:'+clientId(req)
     await limit(scope,8,600)
     await limit('account',50,600)
     await checkAccess('login_hash',keyOf(username,password),scope)
+    await openSession(req,res)
+    return json(res,{ok:true})
+  }
+  if (action==='pattern') {
+    await checkDevice(req,pattern,device)
     await openSession(req,res)
     return json(res,{ok:true})
   }
