@@ -29,7 +29,7 @@ export async function limit(scope,maximum,seconds) {
 export const clientId = req => sign(String(req.headers['x-vercel-forwarded-for'] || req.socket?.remoteAddress || 'local'))
 
 const cookieName = process.env.VERCEL ? '__Host-memories' : 'memories'
-function cookie(res,value,age) {
+export function cookie(res,value,age) {
   res.setHeader('Set-Cookie',cookieName+'='+value+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+age+(process.env.VERCEL?'; Secure':''))
 }
 export function sessionId(req) {

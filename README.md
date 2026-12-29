@@ -29,7 +29,7 @@ El proceso de compilación de producción copia exclusivamente los dos fondos y 
 
 ## Ingreso con patrón en la app móvil
 
-La app móvil entra con un patrón en lugar de la contraseña. Hay dos lugares en `album_devices`, uno por persona. Cada patrón queda atado al primer teléfono que lo usa y, con los dos vinculados, se rechaza cualquier otro. Solo se guardan un verificador del patrón y la huella de la clave aleatoria del teléfono.
+La app móvil entra con un patrón en lugar de la contraseña. Hay dos lugares en `album_devices`, uno por persona. Cada patrón queda atado al primer teléfono que lo usa y, con los dos vinculados, se rechaza cualquier otro. Cinco fallos bloquean cinco minutos un teléfono vinculado y quince minutos los desconocidos. La función `album_enter` resuelve el ingreso en una sola consulta. Solo se guardan un verificador del patrón y la huella de la clave aleatoria del teléfono.
 
 `scripts/patterns.mjs` lee los patrones por entrada estándar, muestra el estado con `--status` y libera un lugar con `--free 1` o `--free 2`, por ejemplo tras cambiar de teléfono o reinstalar la app. No incluyas los patrones en Git.
 

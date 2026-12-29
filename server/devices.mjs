@@ -1,31 +1,21 @@
+import { randomBytes } from 'node:crypto'
 import { checked, db } from './db.mjs'
-import { clientId, digest, limit, requireValue, verify } from './access.mjs'
+import { cookie, digest, requireValue, sign } from './access.mjs'
 
-export const patternKey = pattern => JSON.stringify(['patron',pattern])
+// Basta un HMAC rápido: para probar un patrón hace falta la clave aleatoria de
+// 256 bits del teléfono, y sin MEMORIES_PEPPER el valor guardado no se puede atacar.
+export const patternHash = pattern => sign(JSON.stringify(['patron',pattern]))
 export const validPattern = value => typeof value==='string' && /^[0-8](-[0-8]){5,8}$/.test(value)
   && new Set(value.split('-')).size===value.split('-').length
 
-/** Exige el patrón y el teléfono. Un patrón libre queda atado al primero que lo acierta. */
-export async function checkDevice(req, pattern, device) {
-  requireValue(validPattern(pattern) && typeof device==='string' && /^[0-9a-f]{64}$/.test(device))
-  await limit('device-ip:'+clientId(req),20,600)
-  const id=digest(device)
-  const rows=await checked(db().from('album_devices').select('slot,pattern_hash,device_hash').order('slot'))
-  const own=rows.find(row=>row.device_hash===id)
-  const candidates=own ? [own] : rows.filter(row=>!row.device_hash)
-  // Con los dos teléfonos vinculados no se comprueba el patrón de ningún otro.
-  requireValue(candidates.length,403)
-  // Los intentos de teléfonos desconocidos no bloquean a los ya vinculados.
-  const scope=own ? 'device:'+own.slot : 'device:new'
-  await limit(scope,10,own ? 600 : 3600)
-  let match
-  for(const row of candidates) if(await verify(patternKey(pattern),row.pattern_hash)) match=row
-  requireValue(match,401)
-  if(!own) {
-    const bound=await checked(db().from('album_devices')
-      .update({device_hash:id,bound_at:new Date().toISOString()})
-      .eq('slot',match.slot).is('device_hash',null).select('slot').maybeSingle())
-    requireValue(bound,403)
-  }
-  await checked(db().from('album_limits').delete().eq('scope',scope))
+/** Entra con el patrón, o consulta el bloqueo si no se envía. Todo ocurre en `album_enter`. */
+export async function enterWithPattern(res, pattern, device) {
+  requireValue((pattern===undefined || validPattern(pattern))
+    && typeof device==='string' && /^[0-9a-f]{64}$/.test(device))
+  const token=randomBytes(32).toString('hex')
+  const result=await checked(db().rpc('album_enter',{
+    p_device:digest(device), p_pattern:pattern ? patternHash(pattern) : null, p_session:digest(token)
+  }))
+  if(pattern && result.status===200) cookie(res,token,43200)
+  return result
 }

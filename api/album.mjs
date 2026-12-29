@@ -1,5 +1,5 @@
 import { db, checked, categories, tableFor } from '../server/db.mjs'
-import { checkDevice } from '../server/devices.mjs'
+import { enterWithPattern } from '../server/devices.mjs'
 import { requireValue, verify, clientId, openSession, closeSession, limit, keyOf, session, route, json, bodyOf } from '../server/access.mjs'
 
 async function checkAccess(field, value, scope) {
@@ -20,9 +20,8 @@ export default route(async (req,res)=>{
     return json(res,{ok:true})
   }
   if (action==='pattern') {
-    await checkDevice(req,pattern,device)
-    await openSession(req,res)
-    return json(res,{ok:true})
+    const {status,wait}=await enterWithPattern(res,pattern,device)
+    return json(res,{ok:status===200,wait},status)
   }
   if (action==='logout') {
     await closeSession(req,res)
